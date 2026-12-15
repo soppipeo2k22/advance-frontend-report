@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chi Tiết Set Teabreak - xZoom</title>
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-star-rating/4.1.2/css/star-rating.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-star-rating/4.1.2/themes/krajee-fa/theme.min.css">
+  <link rel="stylesheet" href="https://payalord.github.io/xZoom/css/xzoom.css">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      color: #18181b;
+      font-family: Arial, sans-serif;
+    }
+    .page-wrap {
+      padding-top: 18px;
+      padding-bottom: 30px;
+      background: linear-gradient(135deg, #ffe4ef 0%, #e0f2fe 50%, #dcfce7 100%);
+      min-height: 100vh;
+    }
+
+    /* Navbar đồng bộ hồng - xanh dương */
+    .navbar.navbar-custom {
+      background-color: #1d4ed8;
+      background-image: linear-gradient(90deg, #1d4ed8 0%, #0284c7 55%, #db2777 100%);
+      border: 2px solid #1e3a8a;
+      border-radius: 8px;
+    }
+    .navbar-custom .navbar-brand,
+    .navbar-custom .navbar-nav > li > a {
+      color: #ffffff;
+      font-weight: bold;
+    }
+    .navbar-custom .navbar-nav > li.active > a,
+    .navbar-custom .navbar-nav > li > a:hover {
+      background-color: #be185d;
+      color: #ffffff;
+      border-radius: 6px;
+    }
+
+    /* Khung chi tiết */
+    .detail-card {
+      background: #ffffff;
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.12);
+      position: relative;
+    }
+    .main-img-box {
+      position: relative;
+      border: 2px solid #f472b6;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff5f9;
+    }
+    .xzoom {
+      width: 100%;
+      height: 310px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
+    }
+    .xzoom-thumbs {
+      margin-top: 12px;
+    }
+    .xzoom-gallery {
+      width: 100%;
+      height: 70px;
+      object-fit: cover;
+      border: 2px solid #bae6fd;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .xactive,
+    .xzoom-gallery:hover {
+      border-color: #db2777;
+    }
+
+    /* Khung zoom dự phòng nếu plugin xZoom chưa mở */
+    .fallback-zoom-preview {
+      display: none;
+      margin-top: 12px;
+      height: 220px;
+      border: 2px solid #db2777;
+      border-radius: 8px;
+      background-repeat: no-repeat;
+      background-size: 220%;
+      background-color: #fff;
+    }
+
+    .sp-title {
+      margin-top: 0;
+      font-weight: bold;
+      color: #0f172a;
+    }
+    .price-now {
+      color: #dc2626;
+      font-size: 22px;
+      font-weight: bold;
+    }
+    .price-old {
+      color: #64748b;
+      text-decoration: line-through;
+      margin-left: 8px;
+      font-size: 14px;
+    }
+    .badge-info-pill {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+    .btn-order-green {
+      background-color: #16a34a;
+      border-color: #15803d;
+      color: #ffffff;
+      font-weight: bold;
+    }
+    .btn-order-green:hover {
+      background-color: #15803d;
+      color: #ffffff;
+    }
+    .btn-back-pink {
+      background-color: #db2777;
+      border-color: #be185d;
+      color: #ffffff;
+      font-weight: bold;
+    }
+    .btn-back-pink:hover {
+      background-color: #be185d;
+      color: #ffffff;
+    }
+
+    .rating-container .caption {
+      display: none !important;
+    }
+    .star-display {
+      display: none;
+      color: #f59e0b;
+      font-size: 17px;
+      font-weight: bold;
+    }
+    .star-display span.score-num {
+      color: #334155;
+      font-size: 13px;
+      margin-left: 4px;
+    }
+  </style>
+</head>
+<body>
+<div class="page-wrap">
+  <div class="container">
+    <nav class="navbar navbar-custom">
+      <div class="container-fluid">
+        <div class="navbar-header">
+          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#nav-detail">
+            <span class="sr-only">Menu</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+          </button>
+          <a class="navbar-brand" href="ecommerce.html">SWEET TEABREAK</a>
+        </div>
+        <div class="collapse navbar-collapse" id="nav-detail">
+          <ul class="nav navbar-nav">
+            <li><a href="ecommerce.html">Menu Teabreak</a></li>
+            <li class="active"><a href="ecommerce-detail.html">Chi tiết &amp; Zoom</a></li>
+            <li><a href="ecommerce-status.html">Trạng thái đơn</a></li>
+          </ul>
+          <ul class="nav navbar-nav navbar-right">
+            <li><a href="ecommerce.html" class="btn btn-xs btn-back-pink" style="margin-top:10px; margin-right:8px;">&larr; Về Menu</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <div class="detail-card">
+      <div class="row">
+        <div class="col-sm-6">
+          <div class="main-img-box">
+            <img class="xzoom" id="xzoom-main"
+                 src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=900"
+                 xoriginal="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=1400"
+                 alt="Ảnh chi tiết Set Teabreak">
+          </div>
+          <div id="zoom-preview" class="fallback-zoom-preview"></div>
+
+          <div class="xzoom-thumbs row">
+            <div class="col-xs-3">
+              <a href="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=1400">
+                <img class="xzoom-gallery xactive"
+                     src="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=300"
+                     xpreview="https://images.unsplash.com/photo-1551024601-bec78aea704b?w=900"
+                     alt="Ảnh 1">
+              </a>
+            </div>
+            <div class="col-xs-3">
+              <a href="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=1400">
+                <img class="xzoom-gallery"
+                     src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300"
+                     xpreview="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=900"
+                     alt="Ảnh 2">
+              </a>
+            </div>
+            <div class="col-xs-3">
+              <a href="https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=1400">
+                <img class="xzoom-gallery"
+                     src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=300"
+                     xpreview="https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=900"
+                     alt="Ảnh 3">
+              </a>
+            </div>
+            <div class="col-xs-3">
+              <a href="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=1400">
+                <img class="xzoom-gallery"
+                     src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=300"
+                     xpreview="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=900"
+                     alt="Ảnh 4">
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-sm-6">
+          <span class="badge-info-pill">Còn hàng • Giao đúng giờ sự kiện</span>
+          <h2 class="sp-title">Set Teabreak Hội Thảo 10 Khách</h2>
+          <div style="margin-bottom: 10px;">
+            <span class="price-now">420.000đ</span>
+            <span class="price-old">495.000đ</span>
+          </div>
+
+          <div class="form-group">
+            <input type="number" class="kv-rating" value="4.5" min="0" max="5" step="0.5" data-size="sm">
+            <div class="star-display" data-score="4.5"></div>
+          </div>
+
+          <p style="color:#334155; line-height:1.6;">
+            Set tiệc trà gồm bánh ngọt tươi trong ngày, bánh tart trái cây và bình trà thảo mộc/ô long giữ nhiệt.
+            Rê chuột vào ảnh lớn hoặc bấm chọn từng ảnh nhỏ phía dưới để xem chi tiết bằng <strong>xZoom</strong>.
+          </p>
+
+          <form onsubmit="event.preventDefault(); alert('Đã thêm ' + $('#qty').val() + ' set Teabreak (' + $('#pack').val() + ') vào giỏ hàng!');">
+            <div class="form-group">
+              <label for="qty">Số lượng set:</label>
+              <input type="number" id="qty" class="form-control" value="1" min="1" max="50" style="width:120px;">
+            </div>
+            <div class="form-group">
+              <label for="pack">Quy cách đóng gói:</label>
+              <select id="pack" class="form-control" style="max-width:280px;">
+                <option>Hộp từng phần gọn nhẹ</option>
+                <option>Khay bày bàn tiệc sự kiện</option>
+                <option>Kèm ly, muỗng, nĩa &amp; khăn giấy</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-order-green">
+              <span class="glyphicon glyphicon-ok"></span> Thêm vào đơn Teabreak
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+<script src="https://payalord.github.io/xZoom/xzoom.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-star-rating/4.1.2/js/star-rating.min.js"></script>
+<script>
+  $(function () {
+    var xzoomActive = false;
+    if (typeof $.fn.xzoom === "function") {
+      try {
+        $(".xzoom, .xzoom-gallery").xzoom({
+          tint: "#ec4899",
+          Xoffset: 15
+        });
+        xzoomActive = true;
+      } catch (e) {
+        xzoomActive = false;
+      }
+    }
+
+    $(".xzoom-thumbs a").on("click", function (e) {
+      e.preventDefault();
+      var $img = $(this).find("img");
+      var newSrc = $img.attr("xpreview") || $img.attr("src");
+      $(".xzoom-gallery").removeClass("xactive");
+      $img.addClass("xactive");
+      if (!xzoomActive) {
+        $("#xzoom-main").attr("src", newSrc);
+        $("#zoom-preview").css("background-image", "url('" + newSrc + "')");
+      }
+    });
+
+    if (!xzoomActive) {
+      var $main = $("#xzoom-main");
+      var $preview = $("#zoom-preview");
+      $preview.css("background-image", "url('" + $main.attr("src") + "')");
+      $main.on("mouseenter", function () {
+        $preview.css("background-image", "url('" + $main.attr("src") + "')").show();
+      }).on("mousemove", function (e) {
+        var offset = $(this).offset();
+        var x = ((e.pageX - offset.left) / $(this).width()) * 100;
+        var y = ((e.pageY - offset.top) / $(this).height()) * 100;
+        $preview.css("background-position", x + "% " + y + "%");
+      }).on("mouseleave", function () {
+        $preview.hide();
+      });
+    }
+
+    if (typeof $.fn.rating === "function") {
+      try {
+        $(".kv-rating").rating({
+          displayOnly: true,
+          showClear: false,
+          showCaption: false,
+          size: "sm"
+        });
+      } catch (e) {}
+    }
+
+    setTimeout(function () {
+      $(".kv-rating").each(function () {
+        var $input = $(this);
+        var $container = $input.closest(".rating-container");
+        var score = parseFloat($input.val()) || 0;
+        var hasRenderedStars = $container.length > 0 && $container.find(".filled-stars").width() > 0;
+
+        if (!hasRenderedStars) {
+          $container.hide();
+          $input.hide();
+          var $fallback = $input.siblings(".star-display");
+          var full = Math.round(score);
+          var stars = "";
+          for (var i = 1; i <= 5; i++) {
+            stars += i <= full ? "★" : "☆";
+          }
+          $fallback.html(stars + '<span class="score-num">(' + score.toFixed(1) + ' / 5.0)</span>').show();
+        }
+      });
+    }, 300);
+  });
+</script>
+</body>
+</html>

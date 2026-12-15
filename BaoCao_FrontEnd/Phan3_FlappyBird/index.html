@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Game Flappy Bird - Bài Thực Hành Phần 3</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      outline: none;
+    }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ffe4ef 0%, #e0f2fe 50%, #dcfce7 100%);
+      color: #18181b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .header-bar {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(90deg, #1d4ed8 0%, #0284c7 55%, #db2777 100%);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 2px solid #1e3a8a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-weight: bold;
+      font-size: 13px;
+    }
+    .toolbar {
+      width: 100%;
+      max-width: 520px;
+      background: #fff;
+      border: 2px solid #38bdf8;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .btn-action {
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+      background: #db2777;
+    }
+    .btn-action:hover { background: #be185d; }
+    .btn-blue { background: #0284c7; }
+    .btn-blue:hover { background: #0369a1; }
+    .btn-green { background: #16a34a; }
+    .btn-green:hover { background: #15803d; }
+
+    #container {
+      position: relative;
+      height: 480px;
+      width: 380px;
+      max-width: 100%;
+      border: 3px solid #db2777;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #e0f2fe 0%, #fce7f3 83%, #86efac 83%, #16a34a 100%);
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.16);
+    }
+
+    #level_box {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+      border: 2px solid #f472b6;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: bold;
+      line-height: 1.4;
+    }
+
+    #best_box {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      border: 2px solid #0284c7;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      font-weight: bold;
+      line-height: 1.4;
+      text-align: right;
+    }
+
+    #bird {
+      position: absolute;
+      height: 36px;
+      width: 48px;
+      top: 170px;
+      left: 55px;
+      z-index: 15;
+    }
+
+    .pole {
+      position: absolute;
+      width: 56px;
+      left: 420px;
+      z-index: 10;
+      border: 2px solid #0f172a;
+      background: repeating-linear-gradient(
+        90deg,
+        #0284c7 0px,
+        #38bdf8 11px,
+        #0369a1 22px,
+        #0284c7 33px
+      );
+    }
+    #pole_1 {
+      top: 0;
+      height: 120px;
+      border-top: none;
+      border-bottom-left-radius: 8px;
+      border-bottom-right-radius: 8px;
+    }
+    #pole_2 {
+      top: 300px;
+      height: 100px;
+      border-bottom: none;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+
+    #score {
+      position: absolute;
+      top: 58px;
+      width: 100%;
+      text-align: center;
+      font-size: 54px;
+      font-weight: 800;
+      color: rgba(15, 23, 42, 0.22);
+      z-index: 5;
+      user-select: none;
+    }
+
+    #play_btn {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 25;
+      background: rgba(15, 23, 42, 0.35);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .play-card {
+      background: #ffffff;
+      border: 3px solid #db2777;
+      border-radius: 12px;
+      padding: 18px 20px;
+      max-width: 300px;
+      color: #0f172a;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    #end_panel {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .end-card {
+      background: #ffffff;
+      border: 3px solid #0284c7;
+      border-radius: 12px;
+      padding: 20px;
+      max-width: 310px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+    #end_title {
+      margin: 0 0 8px;
+      font-size: 21px;
+      font-weight: 800;
+    }
+    #restart_btn {
+      margin-top: 12px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: bold;
+      background-color: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #restart_btn:hover { background-color: #15803d; }
+
+    .notes-box {
+      width: 100%;
+      max-width: 520px;
+      margin-top: 12px;
+      background: #fff;
+      border: 2px solid #86efac;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: #14532d;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="header-bar">
+    <span>FLAPPY BIRD JQUERY – LEVEL &amp; ARROW DOWN</span>
+    <span>Mốc 50 điểm = Thắng</span>
+  </div>
+
+  <div class="toolbar">
+    <span>Phím: <strong>Arrow Down (↓)</strong> bay | <strong>P</strong> tạm dừng</span>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button type="button" class="btn-action" id="skin_btn">Đổi Skin</button>
+      <button type="button" class="btn-action btn-blue" id="pause_btn">Tạm dừng</button>
+      <button type="button" class="btn-action btn-green" id="sound_btn">Âm thanh: Bật</button>
+    </div>
+  </div>
+
+  <div id="container">
+    <div id="level_box">
+      Level: 1<br>
+      Interval: 40ms
+    </div>
+
+    <div id="best_box">
+      Best: <span id="best_score">0</span>
+    </div>
+
+    <div id="score">0</div>
+
+    <div id="bird" aria-label="Nhân vật">
+      <svg id="bird_svg" viewBox="0 0 64 48" width="48" height="36">
+        <ellipse cx="28" cy="25" rx="20" ry="15" fill="#ec4899" stroke="#0f172a" stroke-width="2.5"/>
+        <ellipse cx="23" cy="26" rx="10" ry="6" fill="#fbcfe8" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="37" cy="19" r="5.5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="39" cy="19" r="2.3" fill="#0f172a"/>
+        <polygon points="46,23 59,26 46,31" fill="#f59e0b" stroke="#0f172a" stroke-width="2"/>
+      </svg>
+    </div>
+
+    <div id="pole_1" class="pole"></div>
+    <div id="pole_2" class="pole"></div>
+
+    <button type="button" id="play_btn">
+      <div class="play-card">
+        <div style="font-size:18px; font-weight:800; color:#be185d; margin-bottom:6px;">BẮT ĐẦU FLAPPY BIRD</div>
+        <div style="font-size:13px; color:#334155; line-height:1.5;">
+          Bấm nút này hoặc nhấn <strong>Arrow Down (↓)</strong> để bay.<br>
+          Mốc Level: <strong>5</strong> (Lv2), <strong>20</strong> (Lv3), <strong>40</strong> (Lv4), <strong>50</strong> (Thắng).
+        </div>
+      </div>
+    </button>
+
+    <div id="end_panel">
+      <div class="end-card">
+        <h3 id="end_title">Game Over!</h3>
+        <p id="end_desc" style="margin:0; font-size:14px; color:#334155;"></p>
+        <button type="button" id="restart_btn">Chơi lại</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="notes-box">
+    <strong>Tính năng nâng cao đã tích hợp:</strong> Lưu điểm kỷ lục (<code>localStorage</code>), tạm dừng/tiếp tục bằng phím <code>P</code>, đổi skin nhân vật &amp; ống khói, và âm thanh hiệu ứng đơn giản.
+  </div>
+
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", function () {
+      var container = document.getElementById("container");
+      var bird = document.getElementById("bird");
+      var pole1 = document.getElementById("pole_1");
+      var pole2 = document.getElementById("pole_2");
+      var scoreEl = document.getElementById("score");
+      var levelBox = document.getElementById("level_box");
+      var bestScoreEl = document.getElementById("best_score");
+      var playBtn = document.getElementById("play_btn");
+      var endPanel = document.getElementById("end_panel");
+      var endTitle = document.getElementById("end_title");
+      var endDesc = document.getElementById("end_desc");
+      var restartBtn = document.getElementById("restart_btn");
+      var pauseBtn = document.getElementById("pause_btn");
+      var skinBtn = document.getElementById("skin_btn");
+      var soundBtn = document.getElementById("sound_btn");
+
+      var WIN_SCORE = 50;
+      var containerWidth = 380;
+      var containerHeight = 480;
+      var groundTop = Math.floor(containerHeight * 0.83); // ~398px
+      var poleWidth = 56;
+      var poleStartLeft = 410;
+      var birdLeft = 55;
+      var birdWidth = 48;
+      var birdHeight = 36;
+
+      var currentInterval = 40;
+      var currentLevel = 1;
+      var pipeSpeed = 4.2;
+      var gameTimer = null;
+
+      var status = "ready"; // ready | playing | paused | won | lost
+      var score = 0;
+      var scoreAdded = false;
+      var birdY = 170;
+      var vy = 0;
+      var gravity = 0.35;
+      var flapPower = -6.5;
+      var poleX = poleStartLeft;
+      var topH = 120;
+      var bottomTop = 300;
+      var bottomH = 98;
+
+      var skinIndex = 0;
+      var soundOn = true;
+      var bestScore = parseInt(localStorage.getItem("ueh_flappy_best") || "0", 10) || 0;
+      bestScoreEl.textContent = bestScore;
+
+      var skins = [
+        {
+          birdFill: "#ec4899",
+          wingFill: "#fbcfe8",
+          beakFill: "#f59e0b",
+          poleBg: "repeating-linear-gradient(90deg, #0284c7 0px, #38bdf8 11px, #0369a1 22px, #0284c7 33px)"
+        },
+        {
+          birdFill: "#dc2626",
+          wingFill: "#fecaca",
+          beakFill: "#facc15",
+          poleBg: "repeating-linear-gradient(90deg, #16a34a 0px, #4ade80 11px, #15803d 22px, #16a34a 33px)"
+        }
+      ];
+
+      var audioCtx = null;
+      function beep(freq, dur, type) {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (!audioCtx) return;
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.value = freq;
+          gain.gain.value = 0.05;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+      }
+
+      function getLevelInfo(sc) {
+        if (sc >= 40) return { level: 4, interval: 20, speed: 5.8 };
+        if (sc >= 20) return { level: 3, interval: 25, speed: 5.2 };
+        if (sc >= 5)  return { level: 2, interval: 30, speed: 4.7 };
+        return { level: 1, interval: 40, speed: 4.2 };
+      }
+
+      function updateHUD() {
+        var info = getLevelInfo(score);
+        currentLevel = info.level;
+        pipeSpeed = info.speed;
+        levelBox.innerHTML = "Level: " + info.level + "<br>Interval: " + info.interval + "ms";
+        scoreEl.textContent = String(score);
+      }
+
+      function randomizePipes() {
+        var gap = 175;
+        var minTop = 45;
+        var maxTop = groundTop - gap - 45;
+        topH = Math.floor(Math.random() * (maxTop - minTop + 1)) + minTop;
+        bottomTop = topH + gap;
+        bottomH = Math.max(30, groundTop - bottomTop);
+        renderPositions();
+      }
+
+      function renderPositions() {
+        containerWidth = container.clientWidth || 380;
+        groundTop = Math.floor(containerHeight * 0.83);
+        bird.style.left = birdLeft + "px";
+        bird.style.top = birdY + "px";
+        bird.style.transform = vy > 1.2 ? "rotate(24deg)" : "rotate(-12deg)";
+
+        pole1.style.left = poleX + "px";
+        pole1.style.top = "0px";
+        pole1.style.height = topH + "px";
+
+        pole2.style.left = poleX + "px";
+        pole2.style.top = bottomTop + "px";
+        pole2.style.height = bottomH + "px";
+      }
+
+      function clearLoop() {
+        if (gameTimer !== null) {
+          clearInterval(gameTimer);
+          gameTimer = null;
+        }
+      }
+
+      function startLoop(intervalMs) {
+        clearLoop();
+        currentInterval = intervalMs;
+        if (status === "playing") {
+          gameTimer = setInterval(tick, currentInterval);
+        }
+      }
+
+      function endGame(isWin) {
+        clearLoop();
+        status = isWin ? "won" : "lost";
+        pauseBtn.textContent = "Tạm dừng";
+
+        if (score > bestScore) {
+          bestScore = score;
+          localStorage.setItem("ueh_flappy_best", String(bestScore));
+          bestScoreEl.textContent = String(bestScore);
+        }
+
+        if (isWin) {
+          beep(880, 0.25, "triangle");
+          endTitle.style.color = "#16a34a";
+          endTitle.textContent = "CHIẾN THẮNG! Đạt 50 điểm";
+          endDesc.innerHTML = "Bạn đã đạt mốc <strong>50 điểm</strong> (Level " + currentLevel + "). Game đã dừng.";
+        } else {
+          beep(190, 0.2, "sawtooth");
+          endTitle.style.color = "#dc2626";
+          endTitle.textContent = "Thua rồi! Game Over";
+          endDesc.innerHTML = "Điểm của bạn: <strong>" + score + "</strong> (Level " + currentLevel + ").";
+        }
+        endPanel.style.display = "flex";
+      }
+
+      function rectsOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
+        return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+      }
+
+      function tick() {
+        if (status !== "playing") return;
+
+        vy += gravity;
+        birdY += vy;
+
+        if (birdY < 0) {
+          birdY = 0;
+          vy = 0;
+        }
+
+        if (birdY + birdHeight >= groundTop) {
+          birdY = groundTop - birdHeight;
+          renderPositions();
+          endGame(false);
+          return;
+        }
+
+        poleX -= pipeSpeed;
+
+        // Hộp va chạm gọn để dễ chơi & mượt
+        var bx = birdLeft + 6;
+        var by = birdY + 6;
+        var bw = birdWidth - 12;
+        var bh = birdHeight - 12;
+
+        var hit1 = rectsOverlap(bx, by, bw, bh, poleX + 3, 0, poleWidth - 6, topH);
+        var hit2 = rectsOverlap(bx, by, bw, bh, poleX + 3, bottomTop, poleWidth - 6, bottomH);
+
+        if (hit1 || hit2) {
+          renderPositions();
+          endGame(false);
+          return;
+        }
+
+        if (!scoreAdded && poleX + poleWidth < birdLeft) {
+          score += 1;
+          scoreAdded = true;
+          beep(640, 0.06, "sine");
+
+          var prevLevel = currentLevel;
+          updateHUD();
+          if (currentLevel > prevLevel) {
+            beep(780, 0.12, "triangle");
+          }
+
+          if (score >= WIN_SCORE) {
+            renderPositions();
+            endGame(true);
+            return;
+          }
+
+          var nextInfo = getLevelInfo(score);
+          if (nextInfo.interval !== currentInterval) {
+            startLoop(nextInfo.interval);
+          }
+        }
+
+        if (poleX + poleWidth < -15) {
+          poleX = (container.clientWidth || 380) + 25;
+          scoreAdded = false;
+          randomizePipes();
+        }
+
+        renderPositions();
+      }
+
+      function startNewGame() {
+        clearLoop();
+        score = 0;
+        scoreAdded = false;
+        birdY = 170;
+        vy = 0;
+        poleX = (container.clientWidth || 380) + 35;
+        status = "playing";
+
+        playBtn.style.display = "none";
+        endPanel.style.display = "none";
+        pauseBtn.textContent = "Tạm dừng";
+
+        updateHUD();
+        randomizePipes();
+        startLoop(getLevelInfo(0).interval);
+      }
+
+      function pressArrowDown() {
+        if (status === "ready" || status === "won" || status === "lost") {
+          startNewGame();
+          vy = flapPower;
+          beep(540, 0.07, "sine");
+          renderPositions();
+          return;
+        }
+        if (status === "playing") {
+          vy = flapPower;
+          beep(540, 0.07, "sine");
+          renderPositions();
+        }
+      }
+
+      function togglePause() {
+        if (status === "playing") {
+          status = "paused";
+          clearLoop();
+          pauseBtn.textContent = "Tiếp tục";
+        } else if (status === "paused") {
+          status = "playing";
+          pauseBtn.textContent = "Tạm dừng";
+          startLoop(currentInterval);
+        }
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowDown" || e.keyCode === 40) {
+          e.preventDefault();
+          pressArrowDown();
+        } else if (e.key === "p" || e.key === "P" || e.keyCode === 80) {
+          e.preventDefault();
+          togglePause();
+        }
+      });
+
+      playBtn.addEventListener("click", function () {
+        pressArrowDown();
+      });
+
+      restartBtn.addEventListener("click", function () {
+        startNewGame();
+      });
+
+      pauseBtn.addEventListener("click", togglePause);
+
+      skinBtn.addEventListener("click", function () {
+        skinIndex = (skinIndex + 1) % skins.length;
+        var sk = skins[skinIndex];
+        var ellipses = document.querySelectorAll("#bird_svg ellipse");
+        var beak = document.querySelector("#bird_svg polygon");
+        if (ellipses[0]) ellipses[0].setAttribute("fill", sk.birdFill);
+        if (ellipses[1]) ellipses[1].setAttribute("fill", sk.wingFill);
+        if (beak) beak.setAttribute("fill", sk.beakFill);
+        pole1.style.background = sk.poleBg;
+        pole2.style.background = sk.poleBg;
+      });
+
+      soundBtn.addEventListener("click", function () {
+        soundOn = !soundOn;
+        soundBtn.textContent = "Âm thanh: " + (soundOn ? "Bật" : "Tắt");
+      });
+
+      updateHUD();
+      randomizePipes();
+    });
+  </script>
+</body>
+</html>
